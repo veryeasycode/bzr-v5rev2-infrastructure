@@ -7,6 +7,11 @@ tags pinned in that commit's `.env.versions` to the Dev host (checkout → `comp
 `compose up -d`).
 Only released tags belong in `.env.versions`.
 
+The same run also deploys the old Dev host `bizarre-dev` (a swarm stack, job `deploy-bizarre-dev`):
+it sets the image tag of every service there whose image repo is pinned in `.env.versions`, then
+runs `docker stack deploy`. Services this repo does not pin are left alone. The two jobs do not
+block each other. Service repos no longer deploy to any host.
+
 - After adding a variable to the host's `.env` by hand, or to roll back to an earlier commit,
   run the workflow via `workflow_dispatch`.
 - Changes to `templates/nginx/`, a service port, or `JWT_SECRET` still need

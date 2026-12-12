@@ -74,3 +74,65 @@ jobs:
             docker image prune --all --force --filter until=168h
 
             compose ps
+
+  deploy-bizarre-dev:
+    name: Deploy to bizarre-dev
+    runs-on: ubuntu-latest
+    environment: bizarre-dev
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.event.pull_request.head.sha }}
+      - name: Resolve pinned images
+        id: pins
+        run: |
+          set -eu
+          set -a; . ./.env.versions; set +a
+          pins=$(grep -oE 'ghcr\.io/veryeasycode/[a-z0-9._/-]+:\$\{SERVICE_[A-Z0-9_]+\}' compose.yaml | envsubst | sort -u | tr '\n' ' ')
+          echo "pins=$pins" >> "$GITHUB_OUTPUT"
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.0.1
+        env:
+          PINS: ${{ steps.pins.outputs.pins }}
+          DEPLOY_DIR: ${{ vars.DEPLOY_DIR }}
+        with:
+          host: ${{ vars.SSH_HOST }}
+          username: ${{ vars.SSH_USERNAME }}
+          port: ${{ vars.SSH_PORT }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: PINS,DEPLOY_DIR
+          script_stop: true
+          script: |
+            set -eu
+            cd "$DEPLOY_DIR"
+
+            # swarm host: compose.yaml is hand-kept, only image tags of pinned repos change
+            cp compose.yaml compose.yaml.pre-deploy
+            for pin in $PINS; do
+              REPO="${pin%:*}" PIN="$pin" yq -i \
+                '(.services[] | select(.image | test("^" + strenv(REPO) + ":"))).image = strenv(PIN)' compose.yaml
+            done
+            diff compose.yaml.pre-deploy compose.yaml || true
+
+            if ! docker compose pull; then
+              cp compose.yaml.pre-deploy compose.yaml
+              echo "pull failed, compose.yaml restored" >&2
+              exit 1
+            fi
+            docker stack deploy -c ./compose.yaml --with-registry-auth v4_bizarre_dev
+
+            # stack deploy returns before tasks converge
+            i=0
+            while docker service ls --format '{{.Name}} {{.Replicas}}' | awk '{split($2,r,"/"); if (r[1]!=r[2]) f=1} END{exit !f}'; do
+              i=$((i+1))
+              if [ "$i" -gt 30 ]; then
+                docker service ls
+                echo "services did not converge in 5 minutes" >&2
+                exit 1
+              fi
+              sleep 10
+            done
+            docker service ls --format '{{.Name}} {{.Image}} {{.Replicas}}'
