@@ -78,6 +78,17 @@ See [compose.yaml](compose.yaml) for the full service list. Every service declar
 - `CLOUD_*` URLs work only when `CLOUD_SERVER_NAME` is a different host; a single-host deployment
   syncs e-menu with target `local`.
 
+### Per-host TLS exceptions
+
+- A Dev host whose `SERVER_NAME` equals `CLOUD_SERVER_NAME` serves a certificate from our internal
+  CA, and containers cannot verify it. Set `ALLOW_INSECURE_SSL=true` in that host's `.env` only.
+  Shop and cloud hosts leave it unset, which keeps certificate checks on.
+- Services that read it: `functions` (e-menu sync). ngumv5-01 needs it for the back office Sync
+  button.
+- To let another service use it, pass `ALLOW_INSECURE_SSL: ${ALLOW_INSECURE_SSL:-false}` in that
+  service's `environment:` block and make its https client skip checks only when the value is
+  `true`.
+
 ## Deploying to Dev
 
 See [.github/workflows/README.md](.github/workflows/README.md).
