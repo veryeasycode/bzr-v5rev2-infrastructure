@@ -80,21 +80,12 @@ See [compose.yaml](compose.yaml) for the full service list. Every service declar
 
 ### Per-host TLS exceptions
 
-A Dev host that is its own cloud (`SERVER_NAME` equals `CLOUD_SERVER_NAME`) serves a certificate
-signed by our internal CA. A service that calls that host's public https URL from inside a
-container cannot verify it, so the call fails with `UNABLE_TO_VERIFY_LEAF_SIGNATURE`.
-
-The fix is a per-service switch, off by default, set only in that Dev host's `.env`. Each one is
-named after the service it controls and is interpolated into that service alone, so turning it on
-cannot reach another container. Shop and cloud production hosts never set it.
-
-| `.env` key | Service | Sets | Why | Since |
-| --- | --- | --- | --- | --- |
-| `FUNCTIONS_TLS_REJECT_UNAUTHORIZED=0` | `functions` | `NODE_TLS_REJECT_UNAUTHORIZED` | The back office Sync button sends target `cloud`, which calls `CLOUD_EMENU_CLOUD_URL` over https. e-menu sync is the only outbound https call functions makes. | 2026-12-17, ngumv5-01, PM decision |
-
-To add one for another service, give it its own `<SERVICE>_` key, interpolate it with a safe
-default (`${KEY:-1}`) in that service's `environment:` block only, add a commented line to
-`.env.example`, and add a row here.
+- A Dev host that is its own cloud serves an internal-CA certificate that containers cannot
+  verify. Set the service's switch in that host's `.env` only; shop and cloud hosts leave it unset.
+- `FUNCTIONS_TLS_REJECT_UNAUTHORIZED=0` turns off certificate checks in `functions`. ngumv5-01
+  needs it for the back office Sync button.
+- A new switch uses the same shape: a `<SERVICE>_` key interpolated with default `1` into that one
+  service, plus a commented line in `.env.example`.
 
 ## Deploying to Dev
 
