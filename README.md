@@ -82,7 +82,7 @@ See [compose.yaml](compose.yaml) for the full service list. Every service declar
 
 - A Dev host whose `SERVER_NAME` equals `CLOUD_SERVER_NAME` serves a certificate from our internal
   CA, and containers cannot verify it. Set `ALLOW_INSECURE_SSL=true` in that host's `.env` only.
-  Shop and cloud hosts leave it unset, which keeps certificate checks on.
+  Shop and cloud hosts keep `false`, which keeps certificate checks on.
 - Services that read it: `functions` (e-menu sync). ngumv5-01 needs it for the back office Sync
   button.
 - To let another service use it, pass `ALLOW_INSECURE_SSL: ${ALLOW_INSECURE_SSL:-false}` in that
