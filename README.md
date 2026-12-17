@@ -81,13 +81,13 @@ See [compose.yaml](compose.yaml) for the full service list. Every service declar
 ### Per-host TLS exceptions
 
 - A Dev host whose `SERVER_NAME` equals `CLOUD_SERVER_NAME` serves a certificate from our internal
-  CA, and containers cannot verify it. Set the service's switch in that host's `.env` only. Shop
-  and cloud hosts leave it unset.
-- `FUNCTIONS_TLS_REJECT_UNAUTHORIZED=0` sets `NODE_TLS_REJECT_UNAUTHORIZED=0` in `functions`, which
-  turns off its certificate checks. ngumv5-01 needs it for the back office Sync button.
-- To add a switch for another service, name the key `<SERVICE>_TLS_REJECT_UNAUTHORIZED`, interpolate
-  it with default `1` into that service's `environment:` block only, and add a commented line to
-  `.env.example`.
+  CA, and containers cannot verify it. Set `ALLOW_INSECURE_SSL=true` in that host's `.env` only.
+  Shop and cloud hosts leave it unset, which keeps certificate checks on.
+- Services that read it: `functions` (e-menu sync). ngumv5-01 needs it for the back office Sync
+  button.
+- To let another service use it, pass `ALLOW_INSECURE_SSL: ${ALLOW_INSECURE_SSL:-false}` in that
+  service's `environment:` block and make its https client skip checks only when the value is
+  `true`.
 
 ## Deploying to Dev
 
