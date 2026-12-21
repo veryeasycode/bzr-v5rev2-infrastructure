@@ -32,7 +32,7 @@ services:
       LOCAL_EMENU_CLOUD_LINE_OA: https://${SERVER_NAME}/emc/
       CLOUD_EMENU_CLOUD_URL: https://${CLOUD_SERVER_NAME}/emc/api/
       CLOUD_EMENU_CLOUD_LINE_OA: https://${CLOUD_SERVER_NAME}/emc/
-      ALLOW_INSECURE_SSL: ${ALLOW_INSECURE_SSL:-false} # Dev-only, see README
+      ALLOW_INSECURE_SSL: ${ALLOW_INSECURE_SSL:-false}
       # MongoDB
       MONGO_HOST: host.docker.internal
       MONGO_PORT: ${MONGO_PORT}
