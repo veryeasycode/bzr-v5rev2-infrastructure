@@ -372,8 +372,8 @@ services:
       PORT: 3000
       JWT_SECRET: ${RESERVATION_JWT_SECRET}
       LINE_CHANNEL_ID: ${RESERVATION_LINE_CHANNEL_ID}
-      # MongoDB: own database, its User collection clashes with line_menu_api
-      DATABASE_URL: mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@host.docker.internal:${MONGO_PORT}/reservation?authSource=admin&directConnection=true
+      # MongoDB
+      DATABASE_URL: mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@host.docker.internal:${MONGO_PORT}/${MONGO_DB}?authSource=admin&directConnection=true
     volumes:
       - type: bind
         source: /opt/bzr_v5/secrets/reservation-service-account.json
