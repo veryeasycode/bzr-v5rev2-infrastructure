@@ -380,7 +380,7 @@ services:
         target: /app/service-account.json
         read_only: true
         bind:
-          create_host_path: false # a missing key must fail the deploy, not become an empty directory
+          create_host_path: false
   reservation_web_backoffice:
     container_name: reservation_web_backoffice
     profiles:
