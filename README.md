@@ -18,7 +18,15 @@ Package versions are pinned in the **Global Configuration** section at the top o
 3. A sudo-capable user.
 4. `docker login ghcr.io` on the host with a `read:packages` token, as the user the deploy
    connects as. Every service image is private.
-5. On a host that CI deploys to: `git config core.fileMode false` in the clone.
+5. On a host that runs `cloud-services`, two files in `configs/`. Without them Docker cannot create
+   the containers and the deploy fails.
+   - `reservation-service-account.json`: the Firebase service account key for `reservation_api`,
+     readable by root only.
+   - `reservation-firebase-web.json`: the Firebase web config for `reservation_web_backoffice`.
+
+   Both services read their file only at start. After changing one, run `up -d --force-recreate
+   <service>` with both env files.
+6. On a host that CI deploys to: `git config core.fileMode false` in the clone.
 
 ## Usage
 
@@ -101,6 +109,7 @@ compose.yaml                  # Docker Compose service definitions
 .env.example                  # template for the untracked .env
 .env.versions                 # service image versions (git-tracked; pass via --env-file)
 certs/                        # TLS cert + key (untracked; supply per host)
+configs/                      # files mounted through Compose configs (only .gitkeep is tracked)
 .github/workflows/
   README.md                   # how each workflow is used
   deploy-dev.yaml             # Deploy to Dev (PR into `dev`, or manual dispatch)
