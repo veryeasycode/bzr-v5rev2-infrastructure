@@ -18,11 +18,14 @@ Package versions are pinned in the **Global Configuration** section at the top o
 3. A sudo-capable user.
 4. `docker login ghcr.io` on the host with a `read:packages` token, as the user the deploy
    connects as. Every service image is private.
-5. On a host that runs `cloud-services`: the Firebase service account key for `reservation_api` at
-   `configs/reservation-service-account.json`, readable by root only. Without it Docker cannot create
-   the container and the deploy fails. After changing the file, run `up -d --force-recreate
-   reservation_api`, because the API reads it only at start. `RESERVATION_FIREBASE_CONFIG` in `.env` is the Firebase web config as JSON on one line,
-   inside single quotes.
+5. On a host that runs `cloud-services`, two files in `configs/`. Without them Docker cannot create
+   the containers and the deploy fails.
+   - `reservation-service-account.json`: the Firebase service account key for `reservation_api`,
+     readable by root only.
+   - `reservation-firebase-web.json`: the Firebase web config for `reservation_web_backoffice`.
+
+   Both services read their file only at start. After changing one, run `up -d --force-recreate
+   <service>` with both env files.
 6. On a host that CI deploys to: `git config core.fileMode false` in the clone.
 
 ## Usage

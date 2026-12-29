@@ -388,7 +388,9 @@ services:
       # Application
       API_URL: https://${SERVER_NAME}/reservation/api/backoffice
       FORM_WEB_BASE_URL: https://${SERVER_NAME}/reservation
-      FIREBASE_CONFIG: ${RESERVATION_FIREBASE_CONFIG}
+    configs:
+      - source: reservation_firebase_web
+        target: /run/configs/firebase-web.json
   reservation_web_form:
     container_name: reservation_web_form
     profiles:
@@ -403,3 +405,5 @@ services:
 configs:
   reservation_service_account:
     file: ./configs/reservation-service-account.json
+  reservation_firebase_web:
+    file: ./configs/reservation-firebase-web.json
