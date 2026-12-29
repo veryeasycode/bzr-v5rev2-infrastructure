@@ -16,7 +16,8 @@ block each other. Service repos no longer deploy to any host.
   run the workflow via `workflow_dispatch`.
 - Changes to `templates/nginx/`, a service port, or `JWT_SECRET` still need
   `sudo ./bootstrap.sh -r` on the host.
-- Never `git clean` or `git checkout -f` the deploy directory. `.env` and `certs/` are untracked.
+- Never `git clean` or `git checkout -f` the deploy directory. `.env`, `certs/` and
+  `configs/` are untracked.
 - Do not rename or move the deploy directory; the compose project name comes from it.
 - A deploy that fails at `compose pull` leaves the host on that commit; deploy a good commit
   before running compose by hand.

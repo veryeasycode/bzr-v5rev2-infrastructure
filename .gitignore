@@ -7,3 +7,4 @@
 # per-host, untracked
 .github_token
 certs/
+configs/

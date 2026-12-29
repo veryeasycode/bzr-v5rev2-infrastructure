@@ -54,7 +54,7 @@ jobs:
               fi
             done
 
-            # never git clean / checkout -f: .env and certs/ are untracked
+            # never git clean / checkout -f: .env, certs/ and configs/ are untracked
             git fetch origin --prune --tags
             target=$(git rev-parse --verify --quiet "${DEPLOY_REF}^{commit}" \
               || git rev-parse --verify "origin/${DEPLOY_REF}^{commit}")
