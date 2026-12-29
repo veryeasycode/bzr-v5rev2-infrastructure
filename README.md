@@ -109,7 +109,7 @@ compose.yaml                  # Docker Compose service definitions
 .env.example                  # template for the untracked .env
 .env.versions                 # service image versions (git-tracked; pass via --env-file)
 certs/                        # TLS cert + key (untracked; supply per host)
-configs/                      # files mounted through Compose configs (untracked; supply per host)
+configs/                      # files mounted through Compose configs (only .gitkeep is tracked)
 .github/workflows/
   README.md                   # how each workflow is used
   deploy-dev.yaml             # Deploy to Dev (PR into `dev`, or manual dispatch)
