@@ -373,13 +373,9 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       # MongoDB
       DATABASE_URL: mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@host.docker.internal:${MONGO_PORT}/${MONGO_DB}?authSource=admin&directConnection=true
-    volumes:
-      - type: bind
-        source: /opt/bzr_v5/secrets/reservation-service-account.json
+    configs:
+      - source: reservation_service_account
         target: /app/service-account.json
-        read_only: true
-        bind:
-          create_host_path: false
   reservation_web_backoffice:
     container_name: reservation_web_backoffice
     profiles:
@@ -392,7 +388,9 @@ services:
       # Application
       API_URL: https://${SERVER_NAME}/reservation/api/backoffice
       FORM_WEB_BASE_URL: https://${SERVER_NAME}/reservation
-      FIREBASE_CONFIG: ${RESERVATION_FIREBASE_CONFIG}
+    configs:
+      - source: reservation_firebase_web
+        target: /run/configs/firebase-web.json
   reservation_web_form:
     container_name: reservation_web_form
     profiles:
@@ -404,3 +402,8 @@ services:
     environment:
       # Application
       API_URL: https://${SERVER_NAME}/reservation/api/form
+configs:
+  reservation_service_account:
+    file: ./configs/reservation-service-account.json
+  reservation_firebase_web:
+    file: ./configs/reservation-firebase-web.json
